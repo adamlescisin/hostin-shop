@@ -9,7 +9,7 @@
  * @var string|null $iban
  * @var string      $account
  * @var bool        $reminder
- * @var string|null $qr_cid
+ * @var string|null $qr_url
  */
 use HostinShop\Orders;
 use HostinShop\PaymentQr;
@@ -38,9 +38,9 @@ $hs_btn      = 'display:inline-block;background:#1d4ed8;color:#ffffff;text-decor
 		<tr><td style="padding:4px 12px;color:#6b7280;">Částka</td><td style="padding:4px 12px;font-weight:bold;"><?php echo esc_html( Orders::format_price( (int) $order->total ) ); ?></td></tr>
 		<tr><td style="padding:4px 12px 10px;color:#6b7280;">Variabilní symbol</td><td style="padding:4px 12px 10px;font-weight:bold;font-size:16px;"><?php echo esc_html( $order->vs ); ?></td></tr>
 	</table>
-	<?php if ( ! empty( $qr_cid ) ) : ?>
+	<?php if ( ! empty( $qr_url ) ) : ?>
 		<p style="margin:16px 0 4px 0;">Nebo naskenujte QR kód v aplikaci své banky:</p>
-		<p style="margin:0;"><img src="cid:<?php echo esc_attr( $qr_cid ); ?>" width="200" height="200" alt="QR platba" style="display:block;border:0;"></p>
+		<p style="margin:0;"><img src="<?php echo esc_url( $qr_url ); ?>" width="200" height="200" alt="QR platba" style="display:block;border:0;width:200px;height:200px;"></p>
 	<?php endif; ?>
 	<p style="font-size:13px;color:#6b7280;">Prosíme, uveďte správný variabilní symbol – podle něj platbu přiřadíme k Vaší objednávce. Spárování převodu může trvat 1–2 pracovní dny.</p>
 <?php endif; ?>

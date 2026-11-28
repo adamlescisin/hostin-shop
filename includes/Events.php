@@ -218,13 +218,53 @@ final class Events {
 	 * URL of the public sales page (page with the shortcode).
 	 */
 	public static function page_url( $event ): string {
-		if ( ! empty( $event->page_id ) ) {
-			$url = get_permalink( (int) $event->page_id );
-			if ( $url ) {
-				return $url;
+		$page_id = $event ? self::page_id( $event ) : 0;
+		$url     = $page_id ? get_permalink( $page_id ) : false;
+		return $url ?: home_url( '/' );
+	}
+
+	/**
+	 * Sales page of the event: the configured one, otherwise a published page containing the
+	 * shortcode (found automatically and remembered).
+	 */
+	public static function page_id( $event ): int {
+		$configured = (int) ( $event->page_id ?? 0 );
+		if ( $configured && 'publish' === get_post_status( $configured ) ) {
+			return $configured;
+		}
+		$found = self::find_shortcode_page( (int) $event->id );
+		if ( $found && $found !== $configured ) {
+			self::set_page( (int) $event->id, $found );
+			$event->page_id = $found;
+		}
+		return $found;
+	}
+
+	public static function set_page( int $event_id, int $page_id ): void {
+		global $wpdb;
+		$wpdb->update( Install::table( 'events' ), array( 'page_id' => $page_id ), array( 'id' => $event_id ) );
+	}
+
+	private static function find_shortcode_page( int $event_id ): int {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT ID, post_content FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ('page','post') AND post_content LIKE %s ORDER BY post_type = 'page' DESC, ID DESC LIMIT 20",
+				'%' . $wpdb->esc_like( '[' . Frontend::SHORTCODE ) . '%'
+			)
+		);
+		foreach ( $rows ?: array() as $row ) {
+			if ( preg_match_all( '/\[' . Frontend::SHORTCODE . '\b([^\]]*)\]/', $row->post_content, $m ) ) {
+				foreach ( $m[1] as $attrs ) {
+					$atts = shortcode_parse_atts( $attrs );
+					if ( is_array( $atts ) && (int) ( $atts['akce'] ?? 0 ) === $event_id ) {
+						return (int) $row->ID;
+					}
+				}
 			}
 		}
-		return home_url( '/' );
+		return 0;
 	}
 
 	public static function format_start( $event ): string {

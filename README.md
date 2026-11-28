@@ -46,7 +46,8 @@ The whole interface (public pages, e-mails, admin) is in Czech.
    [hostin_vstupenky akce="1"]
    ```
 
-   and select it as **Stránka s prodejem** in the event settings (links in e-mails point there).
+   Links in e-mails (order page, tickets) point to this page. It is detected automatically; you can also
+   pick it as **Stránka s prodejem** in the event settings.
    If you use a caching plugin, exclude this page from caching.
 5. **Vstupenky → Zasedací pořádek** – create the tables (e.g. 13 tables × 10 seats).
 6. Create accounts for the people at the entrance: **Uživatelé → Přidat nového**, role

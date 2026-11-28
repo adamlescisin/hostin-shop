@@ -25,8 +25,8 @@ defined( 'ABSPATH' ) || exit;
 	<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:2px dashed #d1d5db;border-radius:8px;margin:14px 0;">
 		<tr>
 			<td style="padding:14px;vertical-align:middle;" width="170">
-				<?php if ( ! empty( $hs_ticket->qr_cid ) ) : ?>
-					<img src="cid:<?php echo esc_attr( $hs_ticket->qr_cid ); ?>" width="160" height="160" alt="QR kód vstupenky" style="display:block;border:0;">
+				<?php if ( ! empty( $hs_ticket->qr_url ) ) : ?>
+					<img src="<?php echo esc_url( $hs_ticket->qr_url ); ?>" width="160" height="160" alt="QR kód vstupenky č. <?php echo esc_attr( Tickets::number( $hs_ticket ) ); ?>" style="display:block;border:0;width:160px;height:160px;">
 				<?php endif; ?>
 			</td>
 			<td style="padding:14px;vertical-align:middle;font-size:14px;">
@@ -42,4 +42,5 @@ defined( 'ABSPATH' ) || exit;
 <p style="margin:22px 0;">
 	<a href="<?php echo esc_url( $order_url ); ?>" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-weight:bold;">Vstupenky online / k tisku</a>
 </p>
+<p style="font-size:13px;color:#6b7280;">QR kódy najdete také v přílohách tohoto e-mailu (vstupenka-001.png …), pokud se Vám obrázky nezobrazují.</p>
 <p style="font-size:13px;color:#6b7280;">Číslo vstupenky slouží zároveň jako slosovatelné číslo do tomboly. Vstupenky prosím nesdílejte veřejně – každý QR kód lze při vstupu použít jen jednou.</p>

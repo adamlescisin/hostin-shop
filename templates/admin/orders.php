@@ -23,6 +23,9 @@ defined( 'ABSPATH' ) || exit;
 		<p>Nejdříve <a href="<?php echo esc_url( admin_url( 'admin.php?page=hs-events&edit=0' ) ); ?>">vytvořte akci</a>.</p>
 	<?php else : ?>
 		<?php $hs_remaining = Events::remaining( $event ); ?>
+		<?php if ( ! Events::page_id( $event ) ) : ?>
+			<div class="notice notice-warning"><p><strong>Chybí stránka s prodejem.</strong> Vytvořte stránku se shortcodem <code>[hostin_vstupenky akce="<?php echo esc_html( (string) $event->id ); ?>"]</code> nebo ji vyberte v <a href="<?php echo esc_url( admin_url( 'admin.php?page=hs-events&edit=' . $event->id ) ); ?>">nastavení akce</a>. Bez ní odkazy v e-mailech vedou na úvodní stránku webu.</p></div>
+		<?php endif; ?>
 		<div class="hs-cards">
 			<div class="hs-card">
 				<span>Prodej</span>

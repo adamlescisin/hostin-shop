@@ -4,19 +4,15 @@ namespace HostinShop;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * HTML e-mail sending via wp_mail() with inline (CID) images.
+ * HTML e-mail sending via wp_mail().
+ *
+ * Images are referenced by https:// URL (see QrImage) and ticket QR codes are additionally attached
+ * as regular PNG files – both survive SMTP plugins and every mail client, unlike inline CID images.
  *
  * Use an SMTP plugin (e.g. WP Mail SMTP / FluentSMTP) on the site so that mail
  * from akce@hostin.cz is properly authenticated (SPF/DKIM) and not marked as spam.
  */
 final class Mailer {
-
-	/**
-	 * Inline images for the e-mail currently being sent.
-	 *
-	 * @var array<int,array{cid:string,data:string,name:string}>
-	 */
-	private static array $embeds = array();
 
 	private static string $alt_body = '';
 
@@ -25,9 +21,9 @@ final class Mailer {
 	}
 
 	/**
-	 * @param array<int,array{cid:string,data:string,name:string}> $embeds
+	 * @param array<string,string> $attachments File name => binary content.
 	 */
-	public static function send( string $to, string $subject, string $html, array $embeds = array() ): bool {
+	public static function send( string $to, string $subject, string $html, array $attachments = array() ): bool {
 		if ( ! is_email( $to ) ) {
 			return false;
 		}
@@ -40,11 +36,31 @@ final class Mailer {
 			$headers[] = sprintf( 'Reply-To: %s', $from_email );
 		}
 
-		self::$embeds   = $embeds;
+		// wp_mail() only accepts file paths – write attachments to a private temp folder.
+		$files = array();
+		$dir   = '';
+		if ( $attachments ) {
+			$dir = trailingslashit( get_temp_dir() ) . 'hs-mail-' . wp_generate_password( 12, false );
+			if ( wp_mkdir_p( $dir ) ) {
+				foreach ( $attachments as $name => $content ) {
+					$path = $dir . '/' . sanitize_file_name( $name );
+					if ( false !== file_put_contents( $path, $content ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+						$files[] = $path;
+					}
+				}
+			}
+		}
+
 		self::$alt_body = self::to_text( $html );
-		$sent           = wp_mail( $to, $subject, $html, $headers );
-		self::$embeds   = array();
+		$sent           = wp_mail( $to, $subject, $html, $headers, $files );
 		self::$alt_body = '';
+
+		foreach ( $files as $path ) {
+			wp_delete_file( $path );
+		}
+		if ( $dir && is_dir( $dir ) ) {
+			@rmdir( $dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+		}
 
 		return (bool) $sent;
 	}
@@ -53,9 +69,6 @@ final class Mailer {
 	 * @param \PHPMailer\PHPMailer\PHPMailer $phpmailer
 	 */
 	public static function phpmailer_init( $phpmailer ): void {
-		foreach ( self::$embeds as $img ) {
-			$phpmailer->addStringEmbeddedImage( $img['data'], $img['cid'], $img['name'], 'base64', 'image/png' );
-		}
 		if ( '' !== self::$alt_body ) {
 			$phpmailer->AltBody = self::$alt_body;
 		}

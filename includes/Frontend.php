@@ -25,6 +25,7 @@ final class Frontend {
 		add_shortcode( self::SHORTCODE, array( self::class, 'shortcode' ) );
 		add_action( 'template_redirect', array( self::class, 'no_cache' ), 1 );
 		add_action( 'template_redirect', array( self::class, 'handle_post' ) );
+		add_action( 'template_redirect', array( self::class, 'redirect_order_link' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'register_assets' ) );
 	}
 
@@ -43,6 +44,28 @@ final class Frontend {
 				define( 'DONOTCACHEPAGE', true );
 			}
 			nocache_headers();
+		}
+	}
+
+	/**
+	 * Order links opened on a page without the shortcode (e.g. the homepage, from e-mails sent before
+	 * the sales page was known) are forwarded to the event's sales page.
+	 */
+	public static function redirect_order_link(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( empty( $_GET['objednavka'] ) || 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+			return;
+		}
+		$post = get_queried_object();
+		if ( is_singular() && $post instanceof \WP_Post && has_shortcode( $post->post_content, self::SHORTCODE ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$order = Orders::get_by_token( sanitize_text_field( wp_unslash( $_GET['objednavka'] ) ) );
+		$event = $order ? Events::get( (int) $order->event_id ) : null;
+		if ( $event && Events::page_id( $event ) ) {
+			wp_safe_redirect( Orders::url( $order ) );
+			exit;
 		}
 	}
 
@@ -170,6 +193,11 @@ final class Frontend {
 			return current_user_can( Install::CAP_MANAGE )
 				? '<p class="hs-error">Hostín vstupenky: v shortcode chybí platné ID akce, např. <code>[hostin_vstupenky akce="1"]</code>.</p>'
 				: '';
+		}
+
+		$current = get_queried_object();
+		if ( is_singular() && $current instanceof \WP_Post && (int) $event->page_id !== (int) $current->ID && 'publish' === $current->post_status && ! Events::page_id( $event ) ) {
+			Events::set_page( (int) $event->id, (int) $current->ID );
 		}
 
 		wp_enqueue_script( 'hs-order-form' );

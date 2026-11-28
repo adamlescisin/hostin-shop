@@ -12,46 +12,33 @@ final class Notifications {
 		if ( ! $order->email ) {
 			return false;
 		}
-		$ctx    = self::context( $order );
-		$embeds = array();
-		$spd    = 'bank' === $order->payment_method ? Orders::spd( $order ) : null;
-		if ( $spd ) {
-			$png = Qr::png( $spd, 5 );
-			if ( $png ) {
-				$embeds[]       = array(
-					'cid'  => 'qrplatba',
-					'data' => $png,
-					'name' => 'qr-platba.png',
-				);
-				$ctx['qr_cid'] = 'qrplatba';
-			}
-		}
+		$ctx             = self::context( $order );
+		$ctx['qr_url']   = ( 'bank' === $order->payment_method && Orders::spd( $order ) ) ? QrImage::payment_url( $order ) : null;
 		$ctx['reminder'] = $reminder;
 
 		$subject = ( $reminder ? 'Připomínka platby – ' : 'Objednávka vstupenek – ' ) . $ctx['event']->title . ' (č. ' . $order->vs . ')';
-		return self::send( $order->email, $subject, 'emails/order-received', $ctx, $embeds );
+		return self::send( $order->email, $subject, 'emails/order-received', $ctx );
 	}
 
 	public static function tickets( $order ): bool {
 		if ( ! $order->email ) {
 			return false;
 		}
-		$ctx    = self::context( $order );
-		$embeds = array();
+		$ctx         = self::context( $order );
+		$attachments = array();
 		foreach ( $ctx['tickets'] as $ticket ) {
-			$png = Qr::png( Tickets::payload( $ticket ), 5 );
+			if ( 'active' !== $ticket->status ) {
+				continue;
+			}
+			// Shown in the e-mail body via URL; attached as a file as a backup (images blocked / offline).
+			$ticket->qr_url = QrImage::ticket_url( $ticket );
+			$png            = Qr::png( Tickets::payload( $ticket ), 8 );
 			if ( $png ) {
-				$cid      = 'ticket' . $ticket->id;
-				$embeds[] = array(
-					'cid'  => $cid,
-					'data' => $png,
-					'name' => 'vstupenka-' . Tickets::number( $ticket ) . '.png',
-				);
-				$ticket->qr_cid = $cid;
+				$attachments[ 'vstupenka-' . Tickets::number( $ticket ) . '.png' ] = $png;
 			}
 		}
 		$subject = 'Vaše vstupenky – ' . $ctx['event']->title . ' (č. ' . $order->vs . ')';
-		return self::send( $order->email, $subject, 'emails/tickets', $ctx, $embeds );
+		return self::send( $order->email, $subject, 'emails/tickets', $ctx, $attachments );
 	}
 
 	public static function expired( $order ): bool {
@@ -108,9 +95,9 @@ final class Notifications {
 
 	/**
 	 * @param array<string,mixed> $ctx
-	 * @param array<int,array{cid:string,data:string,name:string}> $embeds
+	 * @param array<string,string> $attachments File name => binary content.
 	 */
-	private static function send( string $to, string $subject, string $template, array $ctx, array $embeds = array() ): bool {
+	private static function send( string $to, string $subject, string $template, array $ctx, array $attachments = array() ): bool {
 		$content = Plugin::render( $template, $ctx );
 		$html    = Plugin::render(
 			'emails/layout',
@@ -121,6 +108,6 @@ final class Notifications {
 				'sender'  => $ctx['sender'],
 			)
 		);
-		return Mailer::send( $to, $subject, $html, $embeds );
+		return Mailer::send( $to, $subject, $html, $attachments );
 	}
 }

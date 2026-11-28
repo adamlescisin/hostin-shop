@@ -15,6 +15,7 @@ final class Plugin {
 		add_action( 'init', array( Install::class, 'maybe_upgrade' ), 20 );
 
 		Mailer::register();
+		QrImage::register();
 		Cron::register();
 		Rest::register();
 		Frontend::register();
