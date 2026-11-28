@@ -99,13 +99,14 @@ $hs_can_buy = $event->sales_open && $remaining > 0 && $event->price > 0 && $meth
 
 			<h3>Jména hostů</h3>
 			<p class="hs-help">Každý host dostane vlastní vstupenku s QR kódem a číslem (slouží i do tomboly). Jména jsou nepovinná, ale usnadní nám přípravu zasedacího pořádku.</p>
-			<ol class="hs-guests" data-hs-guests>
+			<div class="hs-guests" data-hs-guests>
 				<?php for ( $hs_i = 0; $hs_i < $max; $hs_i++ ) : ?>
-					<li class="hs-guest" data-hs-guest="<?php echo esc_attr( (string) $hs_i ); ?>" <?php echo $hs_i >= (int) $hs_old['quantity'] ? 'hidden' : ''; ?>>
-						<input type="text" name="guests[<?php echo esc_attr( (string) $hs_i ); ?>]" aria-label="Jméno hosta <?php echo esc_attr( (string) ( $hs_i + 1 ) ); ?>" placeholder="Host <?php echo esc_attr( (string) ( $hs_i + 1 ) ); ?>" value="<?php echo esc_attr( $hs_old['guests'][ $hs_i ] ?? '' ); ?>" <?php echo $hs_i >= (int) $hs_old['quantity'] ? 'disabled' : ''; ?>>
-					</li>
+					<div class="hs-guest" data-hs-guest="<?php echo esc_attr( (string) $hs_i ); ?>" <?php echo $hs_i >= (int) $hs_old['quantity'] ? 'hidden' : ''; ?>>
+						<label class="hs-guest__no" for="hs-guest-<?php echo esc_attr( (string) $hs_i ); ?>"><?php echo esc_html( ( $hs_i + 1 ) . '.' ); ?></label>
+						<input id="hs-guest-<?php echo esc_attr( (string) $hs_i ); ?>" type="text" name="guests[<?php echo esc_attr( (string) $hs_i ); ?>]" aria-label="Jméno hosta <?php echo esc_attr( (string) ( $hs_i + 1 ) ); ?>" placeholder="Host <?php echo esc_attr( (string) ( $hs_i + 1 ) ); ?>" value="<?php echo esc_attr( $hs_old['guests'][ $hs_i ] ?? '' ); ?>" <?php echo $hs_i >= (int) $hs_old['quantity'] ? 'disabled' : ''; ?>>
+					</div>
 				<?php endfor; ?>
-			</ol>
+			</div>
 
 			<p class="hs-field">
 				<label for="hs-note">Přání k usazení</label>
