@@ -1,0 +1,65 @@
+/* Hostín – prodej vstupenek: public pages. Inherits the theme's fonts. */
+.hs-shop { --hs-accent: #1d4ed8; --hs-border: #e5e7eb; --hs-muted: #6b7280; max-width: 760px; margin: 0 auto; }
+.hs-shop * { box-sizing: border-box; }
+.hs-box { border: 1px solid var(--hs-border); border-radius: 10px; padding: 20px 22px; margin: 0 0 18px; background: #fff; color: #1f2937; }
+.hs-info { background: #eff6ff; border-color: #bfdbfe; }
+.hs-success { background: #ecfdf5; border-color: #a7f3d0; }
+.hs-error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.hs-error p { margin: 0 0 4px; }
+.hs-event__title { margin: 0 0 12px; }
+.hs-event__meta { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hs-event__meta li { display: flex; gap: 12px; }
+.hs-event__meta span { color: var(--hs-muted); min-width: 130px; }
+.hs-event__desc { margin-top: 14px; }
+.hs-form h3, .hs-pay h3 { margin: 22px 0 10px; font-size: 1.15em; }
+.hs-form h3:first-of-type { margin-top: 0; }
+.hs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+@media (max-width: 600px) { .hs-grid { grid-template-columns: 1fr; } .hs-event__meta li { flex-direction: column; gap: 0; } }
+.hs-field { margin: 0 0 14px; }
+.hs-field label { display: block; font-weight: 600; margin-bottom: 4px; }
+.hs-field input, .hs-field select, .hs-field textarea, .hs-guest input {
+	width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; background: #fff;
+}
+.hs-field small, .hs-help { display: block; color: var(--hs-muted); font-size: .9em; margin-top: 4px; }
+.hs-guests { margin: 8px 0 16px; padding-left: 1.6em; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
+@media (max-width: 600px) { .hs-guests { grid-template-columns: 1fr; } }
+.hs-guest[hidden] { display: none; }
+.hs-methods { display: grid; gap: 8px; }
+.hs-method { display: flex; align-items: center; gap: 10px; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px; cursor: pointer; }
+.hs-method:has(input:checked) { border-color: var(--hs-accent); background: #eff6ff; }
+.hs-consent { margin: 18px 0; }
+.hs-consent label { display: flex; gap: 10px; align-items: flex-start; }
+.hs-consent input { margin-top: 4px; }
+.hs-total { font-size: 1.25em; margin: 18px 0 10px; }
+.hs-button { display: inline-block; background: var(--hs-accent); color: #fff; border: 0; border-radius: 8px; padding: 12px 24px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+.hs-button:hover { filter: brightness(1.1); color: #fff; }
+.hs-button--ghost { background: transparent; color: var(--hs-accent); border: 2px solid var(--hs-accent); }
+.hs-hp { position: absolute !important; left: -9999px !important; height: 1px; overflow: hidden; }
+.hs-order__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.hs-order__head h2 { margin: 0; }
+.hs-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: .9em; }
+.hs-badge--pending { background: #fef3c7; color: #92400e; }
+.hs-badge--paid { background: #d1fae5; color: #065f46; }
+.hs-badge--void { background: #fee2e2; color: #991b1b; }
+.hs-pay__bank { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.hs-pay__qr { margin: 0; text-align: center; }
+.hs-pay__qr img { display: block; background: #fff; }
+.hs-pay__qr figcaption { color: var(--hs-muted); font-size: .85em; }
+.hs-pay__details { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+.hs-pay__details dt { color: var(--hs-muted); }
+.hs-pay__details dd { margin: 0; }
+.hs-big { font-size: 1.3em; letter-spacing: 1px; }
+.hs-pay__card { margin-top: 18px; }
+.hs-tickets { display: grid; gap: 14px; }
+.hs-ticket { display: flex; gap: 18px; align-items: center; border: 2px dashed #d1d5db; border-radius: 10px; padding: 14px; background: #fff; break-inside: avoid; page-break-inside: avoid; }
+.hs-ticket__qr { flex: 0 0 auto; background: #fff; }
+.hs-ticket__event { color: var(--hs-muted); text-transform: uppercase; letter-spacing: 1px; font-size: .8em; }
+.hs-ticket__no { font-size: 1.4em; font-weight: 700; }
+.hs-ticket__name { font-size: 1.1em; }
+.hs-ticket__code, .hs-ticket__when { color: var(--hs-muted); font-size: .9em; margin-top: 4px; }
+@media (max-width: 480px) { .hs-ticket { flex-direction: column; text-align: center; } }
+@media print {
+	body * { visibility: hidden; }
+	.hs-tickets, .hs-tickets * { visibility: visible; }
+	.hs-tickets { position: absolute; left: 0; top: 0; width: 100%; }
+}

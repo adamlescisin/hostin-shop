@@ -1,0 +1,59 @@
+/* Hostín – prodej vstupenek: admin screens. */
+.hs-wrap .hs-panel { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 8px 20px 16px; margin: 16px 0; }
+.hs-admin-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.hs-event-name { font-size: 14px; color: #50575e; }
+.hs-green { color: #00a32a; }
+.hs-red { color: #d63638; }
+.hs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0; }
+.hs-card { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 12px 16px; }
+.hs-card span { display: block; color: #646970; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+.hs-card strong { display: block; font-size: 26px; line-height: 1.3; }
+.hs-card em { color: #646970; font-style: normal; font-size: 12px; }
+.hs-card form { margin-top: 6px; }
+.hs-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.hs-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.hs-filters input[type=search] { min-width: 240px; }
+.hs-exports { display: flex; gap: 6px; flex-wrap: wrap; }
+.hs-table td { vertical-align: middle; }
+.hs-note-cell { max-width: 260px; color: #50575e; font-size: 12px; }
+.hs-status { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; vertical-align: middle; }
+.hs-status--pending { background: #fcf0d0; color: #8a5a00; }
+.hs-status--paid { background: #d7f5dd; color: #0a6b25; }
+.hs-status--expired, .hs-status--cancelled { background: #fbe0e0; color: #9b1c1c; }
+h1 .hs-status { font-size: 13px; margin-left: 8px; }
+.hs-columns { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .hs-columns { grid-template-columns: 1fr; } }
+.hs-danger { border-color: #f0b8b8; }
+.hs-help-inline { margin: 0; max-width: 760px; color: #50575e; }
+.hs-inline-form { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 24px 8px 0; }
+.hs-tables-edit { max-width: 640px; }
+
+/* Seating planner */
+.hs-seating { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 960px) { .hs-seating { grid-template-columns: 1fr; } }
+.hs-unassigned { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 8px 12px 12px; position: sticky; top: 40px; max-height: calc(100vh - 60px); overflow: auto; }
+.hs-unassigned h2 { margin: 6px 0 10px; font-size: 15px; cursor: pointer; }
+.hs-order-card { border: 1px solid #dcdcde; border-radius: 6px; padding: 8px; margin-bottom: 8px; background: #f6f7f7; cursor: grab; }
+.hs-order-card[hidden] { display: none; }
+.hs-order-card__head { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; cursor: pointer; }
+.hs-order-card__head span { color: #646970; font-size: 12px; white-space: nowrap; }
+.hs-order-card__note { font-size: 12px; color: #8a5a00; background: #fcf9e8; border-radius: 4px; padding: 4px 6px; margin-top: 6px; }
+.hs-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.hs-table-card { background: #fff; border: 2px solid #dcdcde; border-radius: 10px; padding: 8px 10px 10px; min-height: 120px; }
+.hs-table-card__head { display: flex; align-items: center; gap: 8px; }
+.hs-table-card__head h3 { margin: 4px 0; font-size: 15px; flex: 1; }
+.hs-table-card.is-full { border-color: #00a32a; }
+.hs-table-card.is-over { border-color: #d63638; background: #fff5f5; }
+.hs-count { color: #646970; font-size: 12px; font-weight: 600; }
+.hs-drop.is-over-drop { outline: 3px dashed #2271b1; outline-offset: 2px; }
+.hs-chips { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; min-height: 24px; }
+.hs-chip {
+	margin: 0; padding: 4px 8px; border-radius: 4px; font-size: 12px; cursor: grab; user-select: none;
+	background: hsl(var(--hs-hue, 200), 70%, 93%); border-left: 4px solid hsl(var(--hs-hue, 200), 60%, 45%);
+}
+.hs-chip b { color: #50575e; font-weight: 600; margin-right: 4px; }
+.hs-chip.is-pending { opacity: .7; border-left-style: dashed; }
+.hs-chip.is-selected { outline: 2px solid #2271b1; background: #dbe9f6; }
+.hs-save-status { position: fixed; right: 20px; bottom: 20px; padding: 0; font-weight: 600; z-index: 100; }
+.hs-save-status:not(:empty) { background: #1d2327; color: #fff; padding: 8px 14px; border-radius: 6px; }
+.hs-save-status.is-error { background: #d63638; }
