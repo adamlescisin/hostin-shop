@@ -25,6 +25,7 @@ final class Frontend {
 		add_shortcode( self::SHORTCODE, array( self::class, 'shortcode' ) );
 		add_action( 'template_redirect', array( self::class, 'no_cache' ), 1 );
 		add_action( 'template_redirect', array( self::class, 'handle_post' ) );
+		add_action( 'template_redirect', array( self::class, 'print_view' ), 4 );
 		add_action( 'template_redirect', array( self::class, 'redirect_order_link' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'register_assets' ) );
 	}
@@ -45,6 +46,72 @@ final class Frontend {
 			}
 			nocache_headers();
 		}
+	}
+
+	/**
+	 * URL of the printable tickets page.
+	 *
+	 * @param string $mode 'all', 'separate' or a ticket number (e.g. '001') for a single ticket.
+	 */
+	public static function print_url( $order, string $mode ): string {
+		return add_query_arg( 'tisk', rawurlencode( $mode ), Orders::url( $order ) );
+	}
+
+	/**
+	 * ?objednavka=<token>&tisk=all|separate|<ticket no.> – stand-alone print page (no theme).
+	 */
+	public static function print_view(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- access via secret order token
+		if ( empty( $_GET['objednavka'] ) || empty( $_GET['tisk'] ) ) {
+			return;
+		}
+		$order = Orders::get_by_token( sanitize_text_field( wp_unslash( $_GET['objednavka'] ) ) );
+		$mode  = sanitize_key( wp_unslash( $_GET['tisk'] ) );
+		// phpcs:enable
+		if ( ! $order || 'paid' !== $order->status ) {
+			return; // Fall back to the normal order page.
+		}
+		$event   = Events::get( (int) $order->event_id );
+		$tickets = array_values(
+			array_filter(
+				Tickets::for_order( (int) $order->id ),
+				static function ( $t ) {
+					return 'active' === $t->status;
+				}
+			)
+		);
+		if ( ctype_digit( $mode ) ) {
+			$tickets = array_values(
+				array_filter(
+					$tickets,
+					static function ( $t ) use ( $mode ) {
+						return (int) $t->ticket_number === (int) $mode;
+					}
+				)
+			);
+			$mode    = 'separate';
+		} elseif ( 'separate' !== $mode ) {
+			$mode = 'all';
+		}
+		if ( ! $event || ! $tickets ) {
+			return;
+		}
+
+		nocache_headers();
+		header( 'Content-Type: text/html; charset=utf-8' );
+		header( 'X-Robots-Tag: noindex' );
+		// phpcs:ignore WordPress.Security.EscapeOutput -- template escapes its output
+		echo Plugin::render(
+			'print-tickets',
+			array(
+				'order'   => $order,
+				'event'   => $event,
+				'tickets' => $tickets,
+				'mode'    => $mode,
+				'back'    => Orders::url( $order ),
+			)
+		);
+		exit;
 	}
 
 	/**

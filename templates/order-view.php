@@ -14,6 +14,7 @@
  * @var string      $contact
  */
 use HostinShop\Events;
+use HostinShop\Frontend;
 use HostinShop\Orders;
 use HostinShop\PaymentQr;
 use HostinShop\Qr;
@@ -93,7 +94,22 @@ $hs_status_class = array(
 	<?php elseif ( 'paid' === $order->status ) : ?>
 		<div class="hs-box hs-success">
 			<strong>Zaplaceno – děkujeme!</strong> Níže jsou Vaše vstupenky. Při vstupu ukažte QR kód (v telefonu nebo vytištěný). Číslo stolu Vám sdělí pořadatelé při vstupu.
-			<p><button type="button" class="hs-button hs-button--ghost" onclick="window.print()">Vytisknout vstupenky</button></p>
+			<?php
+			$hs_active = array_filter(
+				$tickets,
+				static function ( $t ) {
+					return 'active' === $t->status;
+				}
+			);
+			?>
+			<div class="hs-print-actions">
+				<?php if ( count( $hs_active ) > 1 ) : ?>
+					<a class="hs-button hs-button--ghost" href="<?php echo esc_url( Frontend::print_url( $order, 'all' ) ); ?>" target="_blank" rel="noopener">Vytisknout vše na jednu stránku</a>
+					<a class="hs-button hs-button--ghost" href="<?php echo esc_url( Frontend::print_url( $order, 'separate' ) ); ?>" target="_blank" rel="noopener">Každou vstupenku na zvláštní stránku</a>
+				<?php else : ?>
+					<a class="hs-button hs-button--ghost" href="<?php echo esc_url( Frontend::print_url( $order, 'separate' ) ); ?>" target="_blank" rel="noopener">Vytisknout vstupenku</a>
+				<?php endif; ?>
+			</div>
 		</div>
 		<div class="hs-tickets">
 			<?php foreach ( $tickets as $hs_ticket ) : ?>
@@ -107,6 +123,9 @@ $hs_status_class = array(
 						<div class="hs-ticket__code">Kód: <code><?php echo esc_html( TicketCode::format( $hs_ticket->code ) ); ?></code></div>
 						<?php if ( $event ) : ?>
 							<div class="hs-ticket__when"><?php echo esc_html( Events::format_start( $event ) ); ?><?php echo $event->venue ? ' · ' . esc_html( $event->venue ) : ''; ?></div>
+						<?php endif; ?>
+						<?php if ( count( $hs_active ) > 1 ) : ?>
+							<a class="hs-ticket__print" href="<?php echo esc_url( Frontend::print_url( $order, Tickets::number( $hs_ticket ) ) ); ?>" target="_blank" rel="noopener">Vytisknout jen tuto vstupenku</a>
 						<?php endif; ?>
 					</div>
 				</div>

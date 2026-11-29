@@ -3,7 +3,7 @@
  * Plugin Name:       Hostín – prodej vstupenek
  * Plugin URI:        https://github.com/adamlescisin/hostin-shop
  * Description:       Jednoduchý prodej vstupenek na obecní akce: objednávky, platby (QR platba / převod / Stripe), zasedací pořádek a odbavení vstupenek přes QR kód.
- * Version:           0.1.2
+ * Version:           0.1.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Obec Hostín
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'HS_VERSION', '0.1.2' );
+define( 'HS_VERSION', '0.1.3' );
 define( 'HS_DB_VERSION', '1' );
 define( 'HS_FILE', __FILE__ );
 define( 'HS_DIR', plugin_dir_path( __FILE__ ) );
